@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Riichi Mahjong Yaku — Complete Reference</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { min-height: 100vh; background: #07080e; color: #e8e0d0; font-family: Georgia, 'Times New Roman', serif; padding-bottom: 60px; }
+  h1 { font-size: clamp(1.4rem, 4vw, 2.2rem); font-weight: 700; letter-spacing: 0.04em; color: #f0e8d8; }
+  header { border-bottom: 1px solid #1e2030; padding: 28px 24px 20px; background: linear-gradient(180deg, #0d0e18 0%, #07080e 100%); }
+  header .inner { max-width: 800px; margin: 0 auto; }
+  .subtitle-row { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .kanji-sub { color: #5a6080; font-size: 0.9rem; }
+  .meta { margin-top: 6px; color: #7a7a9a; font-size: 0.82rem; line-height: 1.5; }
+  .meta em { color: #e8c97a; font-style: normal; }
+  .tabs { max-width: 800px; margin: 0 auto; padding: 16px 24px 0; display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab { border-radius: 6px; padding: 5px 14px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.05em; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+  .cards { max-width: 800px; margin: 16px auto 0; padding: 0 24px; display: grid; gap: 10px; }
+  .card { border-radius: 10px; padding: 14px 16px; cursor: pointer; transition: all 0.18s; }
+  .card-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .card-title { flex: 1; min-width: 0; }
+  .card-name { font-size: 1rem; font-weight: 700; color: #f0e8d8; }
+  .card-kanji { font-size: 0.8rem; color: #5a6080; letter-spacing: 0.05em; margin-left: 8px; }
+  .card-preview { color: #7a7a9a; font-size: 0.75rem; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .han-badges { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+  .han-label { font-size: 0.6rem; color: #5a6080; margin-bottom: 2px; text-align: center; }
+  .han-val { font-weight: 800; font-size: 0.72rem; padding: 2px 8px; border-radius: 4px; font-family: monospace; letter-spacing: 1px; display: block; text-align: center; }
+  .han-closed { color: #07080e; }
+  .han-open { background: #1a1c2e; color: #9090b8; border: 1px solid #2a2c40; }
+  .han-none { background: #0f1020; color: #3a3c50; border: 1px dashed #2a2c40; }
+  .chevron { color: #3a3c50; font-size: 0.8rem; margin-left: 4px; }
+  .card-body { margin-top: 12px; border-top: 1px solid #1a1c2e; padding-top: 12px; }
+  .card-desc { color: #b0a898; font-size: 0.84rem; line-height: 1.6; margin-bottom: 10px; }
+  .tile-section-label { font-size: 0.65rem; color: #5a6080; margin-bottom: 4px; letter-spacing: 2px; text-transform: uppercase; }
+  .tile-row { display: flex; flex-wrap: wrap; gap: 3px; margin: 8px 0 4px; }
+  .tile { font-size: 1.4rem; line-height: 1; }
+  .tile.empty { font-size: 1.3rem; opacity: 0.5; filter: brightness(0.3); }
+  .tip-box { margin-top: 10px; background: #0a0b15; border-radius: 6px; border-left-width: 3px; border-left-style: solid; border-top: 1px solid transparent; border-right: 1px solid transparent; border-bottom: 1px solid transparent; padding: 8px 12px; font-size: 0.78rem; color: #9090a8; line-height: 1.5; }
+  .legend { max-width: 800px; margin: 24px auto 0; padding: 0 24px; }
+  .legend-inner { background: #0b0c18; border: 1px solid #1a1c2e; border-radius: 10px; padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 12px 24px; font-size: 0.75rem; color: #5a6080; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="inner">
+    <div class="subtitle-row">
+      <h1>Riichi Mahjong Yaku</h1>
+      <span class="kanji-sub">完全役一覧</span>
+    </div>
+    <p class="meta">All standard yaku · Han values · <em>Gold</em> = closed han &nbsp;·&nbsp; Grey = open han &nbsp;·&nbsp; ✕ = closed only</p>
+  </div>
+</header>
+
+<div class="tabs" id="tabs"></div>
+<div class="cards" id="cards"></div>
+<div class="legend">
+  <div class="legend-inner">
+    <span>🀇🀈🀉 = Man (Characters)</span>
+    <span>🀙🀚🀛 = Pin (Circles)</span>
+    <span>🀐🀑🀒 = Sou (Bamboo)</span>
+    <span>🀀🀁🀂🀃 = Winds (E W N S)</span>
+    <span>🀄🀅🀆 = Dragons (中發白)</span>
+    <span>⬛ = any winning tile</span>
+  </div>
+</div>
+
+<script>
+const CATEGORIES = [
+  { id:"situational", label:"Situational", color:"#7ecfb3", yaku:[
+    { name:"Riichi", kanji:"立直", han:"1", hanOpen:null, desc:"Declare riichi while tenpai with a closed hand. Discard one tile face-down and bet 1000 points.", tiles:["🀇","🀈","🀉","🀊","🀋","🀌","🀍","🀎","🀏","🀙","🀚","🀛","⬛"], tip:"The cornerstone of the game. Enables Ippatsu and Ura Dora." },
+    { name:"Double Riichi", kanji:"ダブル立直", han:"2", hanOpen:null, desc:"Declare riichi on the very first turn before any discard.", tiles:["🀇","🀈","🀉","🀙","🀚","🀛","🀐","🀑","🀒","🀀","🀀","🀀","⬛"], tip:"Only possible on your first draw with no interruptions from other players." },
+    { name:"Ippatsu", kanji:"一発", han:"1", hanOpen:null, desc:"Win within one full round after declaring Riichi, before any call is made.", tiles:["✨"], tip:"Bonus han added on top of Riichi. Cannot occur if anyone calls a tile." },
+    { name:"Menzen Tsumo", kanji:"門前清自摸和", han:"1", hanOpen:null, desc:"Win by self-draw (tsumo) with a completely closed hand.", tiles:["🀇","🀈","🀉","🀙","🀚","🀛","🀐","🀑","🀒","🀀","🀀","🀀","🀐"], tip:"Everyone pays when you tsumo. Dealer pays double." },
+    { name:"Haitei", kanji:"海底摸月", han:"1", hanOpen:"1", desc:"Win by self-draw on the very last drawable tile of the wall.", tiles:["🌊","🀐"], tip:"Meaning: 'Moon reflection on the sea bottom'. Open hand compatible." },
+    { name:"Houtei", kanji:"河底撈魚", han:"1", hanOpen:"1", desc:"Win by ron on the very last discarded tile of the round.", tiles:["🌊","🀄"], tip:"Meaning: 'Fishing at the river bottom'. Combines with other yaku freely." },
+    { name:"Rinshan Kaihou", kanji:"嶺上開花", han:"1", hanOpen:"1", desc:"Win with the supplemental tile drawn after calling a kan.", tiles:["🀇","🀇","🀇","🀇","→","🀙"], tip:"You must actually win with the rinshan tile, not discard it." },
+    { name:"Chankan", kanji:"搶槓", han:"1", hanOpen:"1", desc:"Win by ron when an opponent adds a tile to their existing pon to form a kan.", tiles:["🀇","🀇","🀇","🀇","⚡"], tip:"One of the rare cases where you can interrupt an opponent's action." },
+  ]},
+  { id:"one_han", label:"1 Han", color:"#e8c97a", yaku:[
+    { name:"Tanyao", kanji:"断幺九", han:"1", hanOpen:"1", desc:"All tiles are simples (2–8). No terminals (1, 9) or honor tiles.", tiles:["🀈","🀉","🀊","🀚","🀛","🀜","🀑","🀒","🀓","🀋","🀋","🀋","🀟","🀟"], tip:"One of the easiest yaku to build. Works open or closed for the same han." },
+    { name:"Pinfu", kanji:"平和", han:"1", hanOpen:null, desc:"All four sets are sequences. The pair is not a value tile. The winning tile completes a two-sided wait.", tiles:["🀇","🀈","🀉","🀙","🀚","🀛","🀐","🀑","🀒","🀌","🀍","🀎","🀏","🀏"], tip:"Extremely common. By definition always won by tsumo or ryanmen ron." },
+    { name:"Iipeiko", kanji:"一盃口", han:"1", hanOpen:null, desc:"Two identical sequences in the same suit.", tiles:["🀇","🀈","🀉","🀇","🀈","🀉","🀙","🀚","🀛","🀀","🀀","🀀","🀐","🀐"], tip:"Closed only. Its big brother is Ryanpeikou (two pairs of identical sequences)." },
+    { name:"Yakuhai", kanji:"役牌", han:"1", hanOpen:"1", desc:"A triplet (or quad) of dragon tiles, your seat wind, or the round wind.", tiles:["🀄","🀄","🀄","🀇","🀈","🀉","🀙","🀚","🀛","🀐","🀑","🀒","🀀","🀀"], tip:"Dragons are always value tiles. Winds only count if they match seat or round wind." },
+  ]},
+  { id:"two_han", label:"2 Han", color:"#e8897a", yaku:[
+    { name:"Chiitoitsu", kanji:"七対子", han:"2", hanOpen:null, desc:"Seven distinct pairs. Cannot be combined with most other yaku. Fixed 25 fu.", tiles:["🀇","🀇","🀉","🀉","🀋","🀋","🀙","🀙","🀛","🀛","🀐","🀐","🀑","🀑"], tip:"Unique hand structure — no sets at all, just 7 pairs. All 7 must be different." },
+    { name:"Toitoi", kanji:"対々和", han:"2", hanOpen:"2", desc:"All four sets are triplets. No sequences at all.", tiles:["🀇","🀇","🀇","🀙","🀙","🀙","🀐","🀐","🀐","🀀","🀀","🀀","🀄","🀄"], tip:"Naturally leads to high fu. Often paired with Yakuhai for easy hands." },
+    { name:"Sanankou", kanji:"三暗刻", han:"2", hanOpen:"2", desc:"Three concealed triplets formed without calling on opponent's discards.", tiles:["🀇","🀇","🀇","🀙","🀙","🀙","🀐","🀐","🀐","🀈","🀉","🀊","🀄","🀄"], tip:"The third triplet must be drawn, not pon'd. Upgraded to Suuankou with four." },
+    { name:"Sanshoku Doukou", kanji:"三色同刻", han:"2", hanOpen:"2", desc:"The same numbered triplet in all three suits.", tiles:["🀇","🀇","🀇","🀙","🀙","🀙","🀐","🀐","🀐","🀈","🀉","🀊","🀄","🀄"], tip:"Unlike Sanshoku Doujun, value stays at 2 han whether open or closed." },
+    { name:"Shousangen", kanji:"小三元", han:"2", hanOpen:"2", desc:"Triplets of two dragon types, with the third dragon as the pair.", tiles:["🀄","🀄","🀄","🀅","🀅","🀅","🀇","🀈","🀉","🀙","🀚","🀛","🀆","🀆"], tip:"Always includes at least 2 Yakuhai, so minimum total is 4 han." },
+    { name:"Honroutou", kanji:"混老頭", han:"2", hanOpen:"2", desc:"All tiles are terminals (1s and 9s) and/or honor tiles. Must have Toitoi or Chiitoitsu.", tiles:["🀇","🀇","🀇","🀏","🀏","🀏","🀙","🀙","🀙","🀡","🀡","🀡","🀀","🀀"], tip:"Always combines with Toitoi or Chiitoitsu so minimum is 4 han." },
+    { name:"Chanta", kanji:"混全帯幺九", han:"2", hanOpen:"1", desc:"Every set and the pair contains a terminal or honor tile.", tiles:["🀇","🀈","🀉","🀏","🀏","🀏","🀡","🀡","🀡","🀀","🀁","🀂","🀆","🀆"], tip:"Must include at least one sequence and one honor tile to separate from Junchan." },
+    { name:"Sanshoku Doujun", kanji:"三色同順", han:"2", hanOpen:"1", desc:"The same numbered sequence in all three suits simultaneously.", tiles:["🀇","🀈","🀉","🀙","🀚","🀛","🀐","🀑","🀒","🀊","🀋","🀌","🀄","🀄"], tip:"Loses 1 han when open. One of the most satisfying combos with Tanyao." },
+    { name:"Ittsu", kanji:"一気通貫", han:"2", hanOpen:"1", desc:"A complete 1–2–3, 4–5–6, and 7–8–9 sequence all in the same suit.", tiles:["🀇","🀈","🀉","🀊","🀋","🀌","🀍","🀎","🀏","🀙","🀚","🀛","🀄","🀄"], tip:"Sometimes called 'straight'. Loses 1 han when open." },
+  ]},
+  { id:"high_han", label:"3–6 Han", color:"#c97ae8", yaku:[
+    { name:"Ryanpeikou", kanji:"二盃口", han:"3", hanOpen:null, desc:"Two sets of identical sequences (Iipeiko twice). Closed only.", tiles:["🀇","🀈","🀉","🀇","🀈","🀉","🀙","🀚","🀛","🀙","🀚","🀛","🀐","🀐"], tip:"Cannot combine with Chiitoitsu. Supersedes Iipeiko." },
+    { name:"Junchan", kanji:"純全帯幺九", han:"3", hanOpen:"2", desc:"Every set and the pair contains a terminal (1 or 9). No honor tiles.", tiles:["🀇","🀈","🀉","🀏","🀏","🀏","🀡","🀡","🀡","🀐","🀑","🀒","🀙","🀙"], tip:"Stricter version of Chanta — no honor tiles allowed." },
+    { name:"Honitsu", kanji:"混一色", han:"3", hanOpen:"2", desc:"All tiles from one suit plus honor tiles.", tiles:["🀇","🀈","🀉","🀊","🀊","🀊","🀋","🀌","🀍","🀎","🀏","🀏","🀄","🀄"], tip:"Very common high-value yaku. Easy to spot from tile draw patterns." },
+    { name:"Chinitsu", kanji:"清一色", han:"6", hanOpen:"5", desc:"All tiles from a single suit. No honor tiles at all.", tiles:["🀇","🀈","🀉","🀊","🀊","🀊","🀋","🀌","🀍","🀎","🀎","🀎","🀏","🀏"], tip:"The highest non-yakuman yaku. Open still gives 5 han (mangan or above)." },
+  ]},
+  { id:"yakuman", label:"Yakuman", color:"#ff6b6b", yaku:[
+    { name:"Kokushi Musou", kanji:"国士無双", han:"∞", hanOpen:null, desc:"One of each terminal and honor tile (1m9m1p9p1s9s ESWNHGR) plus one duplicate.", tiles:["🀇","🀏","🀙","🀡","🀐","🀘","🀀","🀁","🀂","🀃","🀄","🀅","🀆","🀇"], tip:"13-sided wait variant is double yakuman in some rules. Closed only." },
+    { name:"Suuankou", kanji:"四暗刻", han:"∞", hanOpen:null, desc:"Four concealed triplets. Shanpon (dual pair) wait is double yakuman.", tiles:["🀇","🀇","🀇","🀙","🀙","🀙","🀐","🀐","🀐","🀀","🀀","🀀","🀄","🀄"], tip:"Must tsumo to complete — ron on the pair wait only counts as Sanankou." },
+    { name:"Daisangen", kanji:"大三元", han:"∞", hanOpen:"∞", desc:"Triplets of all three dragons: Haku (白), Hatsu (發), Chun (中).", tiles:["🀆","🀆","🀆","🀅","🀅","🀅","🀄","🀄","🀄","🀇","🀈","🀉","🀙","🀙"], tip:"The most commonly achieved yakuman. Open is fine." },
+    { name:"Shousuushii", kanji:"小四喜", han:"∞", hanOpen:"∞", desc:"Triplets of three winds and a pair of the fourth wind.", tiles:["🀀","🀀","🀀","🀁","🀁","🀁","🀂","🀂","🀂","🀇","🀈","🀉","🀃","🀃"], tip:"Small Four Winds. Its variant Daisuushii (all four as triplets) is double yakuman." },
+    { name:"Daisuushii", kanji:"大四喜", han:"∞∞", hanOpen:"∞∞", desc:"Triplets of all four wind tiles. Double yakuman.", tiles:["🀀","🀀","🀀","🀁","🀁","🀁","🀂","🀂","🀂","🀃","🀃","🀃","🀇","🀇"], tip:"Double yakuman in most rulesets. Extremely rare." },
+    { name:"Tsuuiisou", kanji:"字一色", han:"∞", hanOpen:"∞", desc:"All tiles are honor tiles (winds and dragons only). No suit tiles.", tiles:["🀀","🀀","🀀","🀁","🀁","🀁","🀄","🀄","🀄","🀅","🀅","🀅","🀆","🀆"], tip:"All Honors. Can be formed with Toitoi or Chiitoitsu structure." },
+    { name:"Ryuuiisou", kanji:"緑一色", han:"∞", hanOpen:"∞", desc:"All tiles are 'green': 2s 3s 4s 6s 8s bamboo, and optionally Hatsu (發).", tiles:["🀑","🀒","🀓","🀕","🀕","🀕","🀗","🀗","🀗","🀑","🀒","🀓","🀅","🀅"], tip:"All Green. Some rulesets require Hatsu; others allow pure bamboo only." },
+    { name:"Chinroutou", kanji:"清老頭", han:"∞", hanOpen:"∞", desc:"All tiles are terminals (1s and 9s only). No simples, no honors.", tiles:["🀇","🀇","🀇","🀏","🀏","🀏","🀙","🀙","🀙","🀡","🀡","🀡","🀐","🀐"], tip:"All Terminals. Always Toitoi structure. Extremely difficult to build." },
+    { name:"Chuuren Poutou", kanji:"九蓮宝燈", han:"∞", hanOpen:null, desc:"1-1-1-2-3-4-5-6-7-8-9-9-9 in a single suit, plus any one tile of that suit.", tiles:["🀇","🀇","🀇","🀈","🀉","🀊","🀋","🀌","🀍","🀎","🀏","🀏","🀏","🀊"], tip:"Nine Gates. The 9-sided wait variant is double yakuman. Closed only." },
+    { name:"Suukantsu", kanji:"四槓子", han:"∞", hanOpen:"∞", desc:"Four kans (quads) of any tile. The rarest structural yakuman.", tiles:["🀇","🀇","🀇","🀇","🀙","🀙","🀙","🀙","🀐","🀐","🀐","🀐","🀄","🀄"], tip:"Calling four kans yourself means the round only ends if YOU win." },
+    { name:"Tenhou", kanji:"天和", han:"∞", hanOpen:null, desc:"Dealer wins with their initial 13-tile draw (before any discards).", tiles:["🌟"], tip:"Dealer only. The rarest yakuman in practice." },
+    { name:"Chiihou", kanji:"地和", han:"∞", hanOpen:null, desc:"Non-dealer wins by tsumo on their very first draw, before any calls.", tiles:["⭐"], tip:"Non-dealer only. Canceled if any player has called a tile before your draw." },
+  ]},
+];
+
+let activeCategory = "one_han";
+let expanded = null;
+
+function hanDisplay(han) {
+  if (han === "∞∞") return "YK×2";
+  if (han === "∞") return "YAKU";
+  return han + " han";
+}
+
+function render() {
+  const tabsEl = document.getElementById("tabs");
+  const cardsEl = document.getElementById("cards");
+
+  // Tabs
+  tabsEl.innerHTML = CATEGORIES.map(c => `
+    <button class="tab" data-id="${c.id}" style="
+      background: ${activeCategory === c.id ? c.color : "transparent"};
+      color: ${activeCategory === c.id ? "#07080e" : c.color};
+      border: 1px solid ${c.color};
+    ">${c.label}</button>
+  `).join("");
+
+  tabsEl.querySelectorAll(".tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeCategory = btn.dataset.id;
+      expanded = null;
+      render();
+    });
+  });
+
+  // Cards
+  const cat = CATEGORIES.find(c => c.id === activeCategory);
+  cardsEl.innerHTML = cat.yaku.map((y, i) => {
+    const key = `${activeCategory}-${i}`;
+    const isOpen = expanded === key;
+    const tileHtml = y.tiles.map(t =>
+      `<span class="tile${t === "⬛" ? " empty" : ""}">${t}</span>`
+    ).join("");
+
+    return `
+    <div class="card" data-key="${key}" style="
+      background: ${isOpen ? "#0f1020" : "#0b0c18"};
+      border: 1px solid ${isOpen ? cat.color + "66" : "#1a1c2e"};
+    ">
+      <div class="card-head">
+        <div class="card-title">
+          <div>
+            <span class="card-name">${y.name}</span>
+            <span class="card-kanji">${y.kanji}</span>
+          </div>
+          ${!isOpen ? `<div class="card-preview">${y.desc}</div>` : ""}
+        </div>
+        <div class="han-badges">
+          <div>
+            <div class="han-label">CLOSED</div>
+            <span class="han-val han-closed" style="background:${cat.color}">${hanDisplay(y.han)}</span>
+          </div>
+          <div>
+            <div class="han-label">OPEN</div>
+            ${y.hanOpen !== null
+              ? `<span class="han-val han-open">${hanDisplay(y.hanOpen)}</span>`
+              : `<span class="han-val han-none">✕</span>`
+            }
+          </div>
+          <span class="chevron">${isOpen ? "▲" : "▼"}</span>
+        </div>
+      </div>
+      ${isOpen ? `
+      <div class="card-body">
+        <p class="card-desc">${y.desc}</p>
+        ${y.tiles.length > 1 ? `
+          <div class="tile-section-label">Example Hand</div>
+          <div class="tile-row">${tileHtml}</div>
+        ` : ""}
+        <div class="tip-box" style="border-left-color:${cat.color}; border-color: ${cat.color}33; border-left-color: ${cat.color}">
+          💡 ${y.tip}
+        </div>
+      </div>` : ""}
+    </div>`;
+  }).join("");
+
+  cardsEl.querySelectorAll(".card").forEach(card => {
+    card.addEventListener("click", () => {
+      const key = card.dataset.key;
+      expanded = expanded === key ? null : key;
+      render();
+    });
+  });
+}
+
+render();
+</script>
+</body>
+</html>
